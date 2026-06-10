@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WPS AI NEXT 北京站｜公众号长图 HTML 演示</title>
+  <style>
+    :root {
+      --blue: #256eff;
+      --cyan: #24c5ec;
+      --purple: #9752f2;
+      --ink: #1a2c44;
+      --muted: #607487;
+      --line: rgba(65, 190, 230, .42);
+      --paper: rgba(255, 255, 255, .92);
+      --shadow: 0 18px 48px rgba(0, 112, 150, .14);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: #dffbfc;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(0, 210, 238, .32), transparent 30%),
+        radial-gradient(circle at 88% 18%, rgba(204, 255, 120, .30), transparent 28%),
+        linear-gradient(180deg, #c8f8ff 0%, #e6fbf8 74%, #effff6 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,.84) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      opacity: .68;
+      z-index: 0;
+    }
+
+    .demo-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding: 28px 18px 56px;
+    }
+
+    .poster {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(196, 249, 255, .82), rgba(229, 255, 249, .92)),
+        radial-gradient(circle at 0 0, rgba(0, 198, 229, .40), transparent 28%);
+      box-shadow: 0 28px 90px rgba(9, 92, 120, .22);
+    }
+
+    .top-toolbar {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(960px, calc(100vw - 32px));
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid rgba(69, 190, 230, .35);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .74);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 34px rgba(36, 136, 160, .15);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1px solid rgba(37, 110, 255, .20);
+      background: rgba(255,255,255,.86);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover { border-color: rgba(37, 110, 255, .45); color: var(--blue); }
+
+    .side-nav {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 18;
+      display: grid;
+      gap: 10px;
+      padding: 12px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 14px 38px rgba(32, 126, 150, .16);
+    }
+
+    .side-nav a {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(57, 117, 150, .28);
+      outline: 6px solid transparent;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .side-nav a.active {
+      background: var(--blue);
+      transform: scale(1.45);
+    }
+
+    section {
+      position: relative;
+      padding-inline: clamp(24px, 6vw, 72px);
+    }
+
+    .hero {
+      min-height: 680px;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .hero img {
+      display: block;
+      width: 100%;
+      height: 610px;
+      object-fit: cover;
+      object-position: center center;
+      mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+    }
+
+    .intro {
+      margin-top: -70px;
+      padding-top: 120px;
+      text-align: center;
+    }
+
+    .meta {
+      margin: 0 0 22px;
+      font-size: 24px;
+      color: var(--muted);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    .intro h1 {
+      font-size: clamp(34px, 5vw, 44px);
+      font-weight: 500;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .lead {
+      max-width: 780px;
+      margin: 28px auto 26px;
+      color: var(--muted);
+      font-size: 27px;
+      line-height: 1.55;
+      text-align: left;
+      text-wrap: pretty;
+    }
+
+    .proof-lines {
+      display: grid;
+      gap: 12px;
+      max-width: 870px;
+      margin: 0 auto;
+    }
+
+    .proof-lines span {
+      display: block;
+      min-height: 38px;
+      padding: 6px 18px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.82);
+      font-size: 21px;
+      color: var(--ink);
+    }
+
+    .section-title {
+      padding-top: 92px;
+      text-align: center;
+    }
+
+    .section-title h2 {
+      font-size: clamp(38px, 5vw, 52px);
+      line-height: 1.12;
+      font-weight: 500;
+    }
+
+    .section-title p {
+      margin-top: 8px;
+      color: var(--cyan);
+      font-size: 24px;
+    }
+
+    .product-list {
+      display: grid;
+      gap: 46px;
+      margin-top: 52px;
+    }
+
+    .product-card {
+      display: grid;
+      grid-template-columns: 1fr 225px;
+      gap: 42px;
+      min-height: 250px;
+      padding: 36px 48px;
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      align-items: center;
+    }
+
+    .product-pill {
+      display: inline-flex;
+      justify-content: center;
+      min-width: 246px;
+      padding: 9px 28px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--cyan);
+      font-size: 19px;
+      margin-bottom: 28px;
+    }
+
+    .product-card.aippt .product-pill { background: var(--purple); }
+
+    .product-copy h3 {
+      font-size: clamp(31px, 4vw, 38px);
+      font-weight: 500;
+      line-height: 1.18;
+      margin-bottom: 14px;
+    }
+
+    .product-copy p {
+      color: var(--muted);
+      font-size: 23px;
+      line-height: 1.45;
+      text-wrap: pretty;
+    }
+
+    .product-logo {
+      display: grid;
+      place-items: center;
+      height: 166px;
+      border: 2px solid rgba(36,197,236,.55);
+      border-radius: 20px;
+      background: rgba(237, 250, 255, .92);
+    }
+
+    .product-card.aippt .product-logo { border-color: rgba(151,82,242,.50); }
+    .product-logo img { max-width: 176px; max-height: 112px; object-fit: contain; }
+
+    .speaker-stack {
+      display: grid;
+      gap: 44px;
+      margin-top: 50px;
+    }
+
+    .speaker-card {
+      display: grid;
+      grid-template-columns: 325px 1fr;
+      gap: 56px;
+      min-height: 510px;
+      padding: 35px;
+      border-radius: 30px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      align-items: center;
+    }
+
+    .speaker-card.flip { grid-template-columns: 1fr 325px; }
+    .speaker-card.flip .speaker-photo { grid-column: 2; }
+    .speaker-card.flip .speaker-copy { grid-column: 1; grid-row: 1; }
+
+    .speaker-photo {
+      position: relative;
+      height: 460px;
+      overflow: hidden;
+      border-radius: 24px;
+      background: #d9f8ff;
+    }
+
+    .speaker-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .speaker-photo .name-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 34px 22px 18px;
+      color: #fff;
+      font-size: 24px;
+      background: linear-gradient(180deg, transparent, rgba(0, 45, 75, .72));
+    }
+
+    .speaker-copy h3 {
+      font-size: 36px;
+      line-height: 1.1;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .speaker-role {
+      color: #8197a8;
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .hash {
+      display: block;
+      color: var(--cyan);
+      font-size: 28px;
+      margin-bottom: 18px;
+    }
+
+    .speaker-card.flip .hash,
+    .speaker-card.aippt .hash { color: var(--purple); }
+
+    .quote {
+      font-size: 26px;
+      line-height: 1.55;
+      color: var(--ink);
+      text-wrap: pretty;
+    }
+
+    .media-card {
+      margin-top: 48px;
+      padding: 54px 44px 64px;
+      border-radius: 30px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 34px;
+      margin-bottom: 38px;
+    }
+
+    .media-item img {
+      width: 100%;
+      height: 188px;
+      object-fit: cover;
+      border-radius: 18px;
+      display: block;
+    }
+
+    .media-item p {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 24px;
+      color: var(--ink);
+    }
+
+    .media-copy {
+      color: var(--muted);
+      font-size: 26px;
+      line-height: 1.55;
+      text-wrap: pretty;
+    }
+
+    .media-copy + .media-copy { margin-top: 18px; }
+
+    .closing {
+      padding-bottom: 84px;
+    }
+
+    .closing-card {
+      position: relative;
+      margin-top: 76px;
+      padding: 86px 66px 72px;
+      min-height: 1040px;
+      border-radius: 32px;
+      background: rgba(255,255,255,.94);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .kv-mark {
+      position: absolute;
+      top: 70px;
+      right: 45px;
+      width: 220px;
+      height: 320px;
+      transform: skewX(-11deg);
+      background: linear-gradient(180deg, #855df5 0%, #91b8d8 48%, #a7ff68 100%);
+      opacity: .92;
+    }
+
+    .kv-mark::after {
+      content: "";
+      position: absolute;
+      left: 45px;
+      bottom: -64px;
+      width: 168px;
+      height: 46px;
+      background: inherit;
+      filter: saturate(.9);
+    }
+
+    .closing-card .eyebrow {
+      color: var(--blue);
+      font-size: 30px;
+      margin-bottom: 28px;
+    }
+
+    .closing-card h2 {
+      position: relative;
+      max-width: 620px;
+      font-size: clamp(42px, 6vw, 52px);
+      font-weight: 500;
+      line-height: 1.14;
+      margin-bottom: 42px;
+      z-index: 1;
+    }
+
+    .closing-copy {
+      position: relative;
+      max-width: 610px;
+      font-size: 25px;
+      line-height: 1.7;
+      color: var(--muted);
+      z-index: 1;
+    }
+
+    .thanks {
+      position: relative;
+      z-index: 1;
+      margin-top: 44px;
+      max-width: 830px;
+    }
+
+    .thanks-title {
+      color: var(--blue);
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    .thanks-box {
+      display: grid;
+      gap: 12px;
+      padding: 24px 26px;
+      border: 2px solid rgba(36, 197, 236, .34);
+      border-radius: 22px;
+      background: rgba(232, 250, 255, .76);
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.3;
+    }
+
+    .brand {
+      margin-top: 46px;
+      color: var(--blue);
+      font-size: 42px;
+      letter-spacing: .02em;
+    }
+
+    .tagline {
+      margin-top: 8px;
+      color: var(--purple);
+      font-size: 24px;
+    }
+
+    .video-box {
+      position: relative;
+      width: min(100%, 760px);
+      margin: 54px auto 0;
+      aspect-ratio: 16 / 9;
+      border: 3px solid rgba(69, 190, 238, .86);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 70% 52%, rgba(255,255,255,.08), transparent 24%),
+        #155a75;
+      color: #fff;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .video-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(130, 231, 248, .55) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      opacity: .55;
+      z-index: 1;
+    }
+
+    .video-title {
+      position: absolute;
+      left: 42px;
+      top: 34px;
+      font-size: 36px;
+      z-index: 4;
+      pointer-events: none;
+      text-shadow: 0 2px 12px rgba(0, 35, 50, .42);
+    }
+
+    .video-note {
+      position: absolute;
+      left: 44px;
+      top: 82px;
+      font-size: 21px;
+      color: rgba(218, 242, 250, .86);
+      z-index: 4;
+      pointer-events: none;
+      text-shadow: 0 2px 12px rgba(0, 35, 50, .42);
+    }
+
+    .video-line {
+      position: absolute;
+      left: 44px;
+      right: 44px;
+      bottom: 40px;
+      height: 2px;
+      background: rgba(160, 225, 244, .72);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .video-caption {
+      position: absolute;
+      left: 44px;
+      bottom: 10px;
+      font-size: 19px;
+      color: rgba(190, 226, 255, .8);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .recap-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      z-index: 2;
+      background: #155a75;
+    }
+
+    .video-shade {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(2, 38, 58, .34) 0%, rgba(2, 38, 58, 0) 42%, rgba(2, 38, 58, .32) 100%),
+        linear-gradient(90deg, rgba(2, 38, 58, .28), transparent 55%);
+    }
+
+    .video-open {
+      position: absolute;
+      right: 34px;
+      top: 34px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 112px;
+      height: 42px;
+      border: 1px solid rgba(255,255,255,.76);
+      border-radius: 999px;
+      color: #fff;
+      background: rgba(37, 110, 255, .82);
+      text-decoration: none;
+      font-size: 18px;
+      backdrop-filter: blur(10px);
+    }
+
+    .video-error {
+      position: absolute;
+      left: 44px;
+      right: 44px;
+      bottom: 70px;
+      z-index: 5;
+      display: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.88);
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    .video-box.is-playing .video-title,
+    .video-box.is-playing .video-note,
+    .video-box.is-playing .video-line,
+    .video-box.is-playing .video-caption,
+    .video-box.is-playing .video-shade,
+    .video-box.is-playing .video-open {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .video-box.has-error .video-error {
+      display: block;
+    }
+
+    .poster.compact {
+      max-width: 760px;
+    }
+
+    @media (max-width: 980px) {
+      .top-toolbar { display: none; }
+      .side-nav { display: none; }
+      .demo-shell { padding: 0; }
+      .poster { width: 100%; box-shadow: none; }
+      .product-card,
+      .speaker-card,
+      .speaker-card.flip {
+        grid-template-columns: 1fr;
+      }
+      .speaker-card.flip .speaker-photo,
+      .speaker-card.flip .speaker-copy {
+        grid-column: auto;
+        grid-row: auto;
+      }
+      .product-logo { height: 140px; }
+      .media-grid { grid-template-columns: 1fr; }
+      .closing-card { min-height: 1120px; padding-inline: 36px; }
+      .kv-mark { opacity: .34; right: -5px; }
+      .lead, .media-copy, .quote { font-size: 22px; }
+      .video-box { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Huashu-design demo note:
+    1. This is a scrollable WeChat long-image HTML demo, not a production website.
+    2. The visual system follows the confirmed blue KV direction and uses real event images/logos.
+    3. The video frame embeds the compressed recap video for local demo playback.
+  -->
+  <div class="top-toolbar" aria-label="演示控制">
+    <strong>WPS AI NEXT 北京站 HTML 演示</strong>
+    <div class="toolbar-actions">
+      <button class="tool-btn" data-jump="top">顶部</button>
+      <button class="tool-btn" data-toggle-width>切换宽度</button>
+      <button class="tool-btn" data-jump="closing">收尾</button>
+    </div>
+  </div>
+
+  <nav class="side-nav" aria-label="页面分段导航">
+    <a href="#top" title="主 KV"></a>
+    <a href="#products" title="产品亮相"></a>
+    <a href="#speakers" title="现场回顾"></a>
+    <a href="#media" title="媒体价值"></a>
+    <a href="#closing" title="收尾"></a>
+  </nav>
+
+  <main class="demo-shell">
+    <article class="poster" id="poster">
+      <section class="hero" id="top">
+        <img src="assets/main-kv.png" alt="WPS AI NEXT 北京站主 KV：AI办公，好用才算数" />
+      </section>
+
+      <section class="intro" id="verification">
+        <p class="meta">6月5日 · 北京中关村</p>
+        <h1>不只是发布会，是一次现场验证</h1>
+        <p class="lead">WPS 笔记 Beta 和全面升级后的 WPS AIPPT 被放进真实场景里，让用户现场体验、提问和反馈，也让媒体从外部视角重新理解产品价值。</p>
+        <div class="proof-lines">
+          <span>产品被真实用户使用过，才知道哪里真正好用。</span>
+          <span>产品被媒体视角提炼过，才更容易被讲清楚。</span>
+        </div>
+      </section>
+
+      <section id="products">
+        <div class="section-title">
+          <h2>产品亮相</h2>
+          <p>现场验证好不好用</p>
+        </div>
+
+        <div class="product-list">
+          <article class="product-card">
+            <div class="product-copy">
+              <span class="product-pill">WPS 笔记 Beta</span>
+              <h3>WPS 笔记 Beta 全量发布</h3>
+              <p>从记录、整理、关联到生成，WPS 笔记 Beta 让会议录音、项目资料、创作素材和 AI Coding 过程变成可复用内容。</p>
+            </div>
+            <div class="product-logo">
+              <img src="assets/wps-note-logo.png" alt="WPS 笔记 Logo" />
+            </div>
+          </article>
+
+          <article class="product-card aippt">
+            <div class="product-copy">
+              <span class="product-pill">WPS AIPPT</span>
+              <h3>WPS AIPPT 全面升级</h3>
+              <p>从意图澄清、边聊边改到文档生成和版式优化，升级后的 WPS AIPPT 让内容生成更接近可交付。</p>
+            </div>
+            <div class="product-logo">
+              <img src="assets/wps-aippt-logo.png" alt="WPS AIPPT Logo" />
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="speakers">
+        <div class="section-title">
+          <h2>现场回顾</h2>
+        </div>
+
+        <div class="speaker-stack">
+          <article class="speaker-card">
+            <figure class="speaker-photo">
+              <img src="assets/chen-yonghao.jpg" alt="陈泳豪现场照片" />
+              <figcaption class="name-overlay">陈泳豪</figcaption>
+            </figure>
+            <div class="speaker-copy">
+              <h3>陈泳豪</h3>
+              <p class="speaker-role">WPS 笔记研发负责人</p>
+              <span class="hash">#</span>
+              <p class="quote">「AI时代的知识工作者并不缺少信息，真正缺少的是能够被理解、被找到、被再次使用的信息。WPS笔记希望通过AI能力，让信息从被动存储走向主动理解。」</p>
+            </div>
+          </article>
+
+          <article class="speaker-card flip">
+            <figure class="speaker-photo">
+              <img src="assets/liu-cong.jpg" alt="刘聪现场照片" />
+              <figcaption class="name-overlay">刘聪</figcaption>
+            </figure>
+            <div class="speaker-copy">
+              <h3>刘聪</h3>
+              <p class="speaker-role">自媒体博主</p>
+              <span class="hash">#</span>
+              <p class="quote">「AI时代的“第二大脑”不能只是存储，更关键的是整理能力。WPS笔记的自动标签体系降低了知识管理的前置门槛，用户可以先把内容放进去，再由系统辅助形成结构。」</p>
+            </div>
+          </article>
+
+          <article class="speaker-card">
+            <figure class="speaker-photo">
+              <img src="assets/cao-jian.jpg" alt="曹健现场照片" />
+              <figcaption class="name-overlay">曹健</figcaption>
+            </figure>
+            <div class="speaker-copy">
+              <h3>曹健</h3>
+              <p class="speaker-role">WPS笔记用户 App Support L1</p>
+              <span class="hash">#</span>
+              <p class="quote">「AI 时代技术人的核心资产已经发生变化，真正稀缺的不是代码本身，而是代码背后的判断。使用 WPS 笔记后，我的同类报错的排查时间从30分钟压缩到3分钟」</p>
+            </div>
+          </article>
+
+          <article class="speaker-card flip aippt">
+            <figure class="speaker-photo">
+              <img src="assets/chen-yazhuo.jpg" alt="陈雅卓现场照片" />
+              <figcaption class="name-overlay">陈雅卓</figcaption>
+            </figure>
+            <div class="speaker-copy">
+              <h3>陈雅卓</h3>
+              <p class="speaker-role">WPS AIPPT 产品经理</p>
+              <span class="hash">#</span>
+              <p class="quote">「升级后的WPS AIPPT 将进一步降低反复修改的次数，提高大纲的逻辑性与精准度，进而提升最终内容的可用性。」</p>
+            </div>
+          </article>
+
+          <article class="speaker-card">
+            <figure class="speaker-photo">
+              <img src="assets/rong-huanlong.jpg" alt="容欢龙现场照片" />
+              <figcaption class="name-overlay">容欢龙</figcaption>
+            </figure>
+            <div class="speaker-copy">
+              <h3>容欢龙</h3>
+              <p class="speaker-role">金山办公 KVP / WPS 学堂讲师</p>
+              <span class="hash">#</span>
+              <p class="quote">「WPS AIPPT，实现了“别人没有我有，别人有的话我比别人优"。」</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="media">
+        <div class="section-title">
+          <h2>让产品被看见<br />也被讲清楚</h2>
+        </div>
+
+        <div class="media-card">
+          <div class="media-grid">
+            <div class="media-item">
+              <img src="assets/media-exchange.jpg" alt="媒体交流现场照片" />
+              <p>媒体交流</p>
+            </div>
+            <div class="media-item">
+              <img src="assets/user-exchange.jpg" alt="用户交流现场照片" />
+              <p>用户交流</p>
+            </div>
+            <div class="media-item">
+              <img src="assets/product-experience.jpg" alt="现场产品体验照片" />
+              <p>现场产品体验</p>
+            </div>
+          </div>
+          <p class="media-copy">WPS AI NEXT 的价值不只是一场活动曝光。媒体来到现场，关注的是产品解决了什么真实问题、用户为什么觉得好用、哪些能力代表 WPS AI 的下一步。</p>
+          <p class="media-copy">对产品团队来说，现场也是一次表达提炼：用户怎么提问，说明真实痛点在哪里；媒体怎么理解，决定产品故事能不能被讲出去。</p>
+        </div>
+      </section>
+
+      <section class="closing" id="closing">
+        <div class="closing-card">
+          <div class="kv-mark" aria-hidden="true"></div>
+          <p class="eyebrow">下一步</p>
+          <h2>真实验证，真实交流</h2>
+          <p class="closing-copy">未来，WPS AI NEXT 希望有更多产品参与进来。<br />把能力带到现场，把问题交给用户，<br />把价值交给媒体传播。</p>
+
+          <div class="thanks">
+            <p class="thanks-title">感谢</p>
+            <div class="thanks-box">
+              <span>WPS笔记 陈泳豪、刘美慧、赵越、郑成智</span>
+              <span>WPS AIPPT 陆炜俊、陈雅卓</span>
+              <span>个人事业部用户运营 袁媛 的大力支持</span>
+            </div>
+          </div>
+
+          <p class="brand">WPS AI NEXT</p>
+          <p class="tagline">AI Office. It just works.</p>
+
+          <div class="video-box" aria-label="全场回顾视频">
+            <video class="recap-video" controls preload="auto" playsinline>
+              <source src="assets/wps-ai-next-beijing-recap-current-under10.mp4" type="video/mp4" />
+              当前浏览器不支持视频播放。
+            </video>
+            <span class="video-shade" aria-hidden="true"></span>
+            <a class="video-open" href="assets/wps-ai-next-beijing-recap-current-under10.mp4" target="_blank" rel="noopener">打开视频</a>
+            <p class="video-title">全场回顾</p>
+            <p class="video-note">WPS AI NEXT 北京站快剪回顾</p>
+            <p class="video-error">当前浏览器没有直接播放成功，请点右上角“打开视频”。</p>
+            <span class="video-line" aria-hidden="true"></span>
+            <span class="video-caption">WPS AI NEXT 北京站</span>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script>
+    const poster = document.querySelector("#poster");
+    const navLinks = Array.from(document.querySelectorAll(".side-nav a"));
+    const sections = navLinks.map(link => document.querySelector(link.getAttribute("href")));
+
+    document.querySelector("[data-toggle-width]").addEventListener("click", () => {
+      poster.classList.toggle("compact");
+    });
+
+    document.querySelectorAll("[data-jump]").forEach(button => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.jump === "top" ? document.body : document.querySelector(`#${button.dataset.jump}`);
+        const top = target === document.body ? 0 : target.getBoundingClientRect().top + window.scrollY - 18;
+        window.scrollTo({ top, behavior: "smooth" });
+      });
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      navLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${visible.target.id}`);
+      });
+    }, { threshold: [0.18, 0.34, 0.6], rootMargin: "-18% 0px -54% 0px" });
+
+    sections.forEach(section => observer.observe(section));
+
+    const recapVideo = document.querySelector(".recap-video");
+    recapVideo.addEventListener("play", () => {
+      document.querySelector(".video-box").classList.add("is-playing");
+    });
+    recapVideo.addEventListener("pause", () => {
+      document.querySelector(".video-box").classList.remove("is-playing");
+    });
+    recapVideo.addEventListener("error", () => {
+      document.querySelector(".video-box").classList.add("has-error");
+    });
+  </script>
+</body>
+</html>
